@@ -1,0 +1,11 @@
+- name: Полный деплой панели Pterodactyl
+  hosts: all
+  become: true
+
+  roles:
+    - libary
+    - sql
+    - panel
+    - systemd
+    - nginx-ptero
+    - wings

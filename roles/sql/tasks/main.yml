@@ -1,0 +1,20 @@
+- name: Установка python3-pymysql для работы модулей Ansible
+  ansible.builtin.apt:
+    name: python3-pymysql
+    state: present
+
+- name: Создание базы данных для Pterodactyl
+  community.mysql.mysql_db:
+    name: panel
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+
+- name: Создание пользователя базы данных и раздача прав
+  community.mysql.mysql_user:
+    name: pterodactyl
+    host: 127.0.0.1
+    password: "Zxc9931007!"
+    priv: "panel.*:ALL,GRANT"
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+

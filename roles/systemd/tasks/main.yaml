@@ -1,0 +1,25 @@
+- name: Создаем системную службу очередей pteroq
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/pteroq.service
+    content: |
+      [Unit]
+      Description=Pterodactyl Queue Worker
+      After=redis-server.service
+
+      [Service]
+      User=www-data
+      Group=www-data
+      Restart=always
+      ExecStart=/usr/bin/php /var/www/pterodactyl/artisan queue:work --queue=high,standard,low --sleep=3 --tries=3
+
+      [Install]
+      WantedBy=multi-user.target
+    mode: '0644'
+
+- name: Запускаем и включаем службу pteroq в автозагрузку
+  ansible.builtin.systemd:
+    name: pteroq
+    state: started
+    enabled: true
+    daemon_reload: true
+

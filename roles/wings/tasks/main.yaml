@@ -1,0 +1,65 @@
+- name: Создаем папку для GPG ключа Docker
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+
+- name: Скачиваем GPG ключ Docker
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: '0644'
+
+- name: Добавляем репозиторий Docker
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: [deb]
+    uris: https://download.docker.com/linux/ubuntu
+    suites: ["{{ ansible_facts['distribution_release']}}"]
+    components: [stable]
+    signed_by: /etc/apt/keyrings/docker.asc
+    state: present
+
+- name: Установка Docker Engine
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+    state: present
+    update_cache: true
+
+- name: Создаем директорию для конфигурации Pterodactyl Wings
+  ansible.builtin.file:
+    path: /etc/pterodactyl
+    state: directory
+    mode: '0755'
+
+- name: Скачиваем бинарник Pterodactyl Wings
+  ansible.builtin.get_url:
+    url: https://github.com/pterodactyl/wings/releases/download/v1.13.3/wings_linux_amd64
+    dest: /usr/local/bin/wings
+    mode: '0755'
+
+- name: Создаем системную службу systemd для Wings
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/wings.service
+    content: |
+      [Unit]
+      Description=Pterodactyl Wings Daemon
+      After=docker.service
+      Requires=docker.service
+
+      [Service]
+      User=root
+      WorkingDirectory=/etc/pterodactyl
+      LimitNOFILE=4096
+      PIDFile=/var/run/wings.pid
+      ExecStart=/usr/local/bin/wings
+      Restart=always
+      RestartSec=2
+      StartLimitInterval=0
+
+      [Install]
+      WantedBy=multi-user.target
+    mode: '0644'

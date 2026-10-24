@@ -1,0 +1,7 @@
+key.json
+terraform.tfvars
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.retry

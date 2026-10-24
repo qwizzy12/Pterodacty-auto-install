@@ -1,0 +1,42 @@
+- name: Обновление кэша пакетов apt
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Установка системных утилит
+  ansible.builtin.apt:
+    name:
+      - curl
+      - unzip
+      - git
+      - htop
+      - apt-transport-https
+      - ca-certificates
+      - gnupg
+      - lsb-release
+    state: present
+
+- name: Добавление репозитория PHP (Ondrej)
+  ansible.builtin.apt_repository:
+    repo: 'ppa:ondrej/php'
+    state: present
+
+- name: Установка PHP 8.3, MariaDB и встроенного Redis
+  ansible.builtin.apt:
+    name:
+      - php8.3
+      - php8.3-common
+      - php8.3-cli
+      - php8.3-gd
+      - php8.3-mysql
+      - php8.3-mbstring
+      - php8.3-bcmath
+      - php8.3-xml
+      - php8.3-fpm
+      - php8.3-curl
+      - php8.3-zip
+      - mariadb-server
+      - redis-server        # Просто ставим нативный Redis из репозитория Ubuntu!
+    state: present
+    update_cache: true
+
